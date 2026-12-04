@@ -9,7 +9,7 @@ from tion3s.protocol import AirIntake
 
 def make_state_frame(speed=3, intake=2, temp=20, flags=0x0B) -> bytes:
     buf = bytearray(20)
-    buf[0], buf[1], buf[19] = 0x3D, 0x10, 0x5A
+    buf[0], buf[1], buf[19] = 0xB3, 0x10, 0x5A
     buf[2] = (intake << 4) | speed
     buf[3] = temp
     buf[4] = flags
@@ -82,7 +82,11 @@ class FakeBleakClient:
             ack[3] = frame[3]          # target temp
             ack[4] = frame[5]          # flags layout differs between cmd and state
             self.emit(bytes(ack))
-        elif kind in (p.CMD_GET_PARAMS, p.CMD_SET_TIME):
+        elif kind == p.CMD_SET_TIME:
+            ack = bytearray(self.state_frame)
+            ack[1] = p.RSP_TIME_ACK
+            self.emit(bytes(ack))
+        elif kind == p.CMD_GET_PARAMS:
             self.emit(self.state_frame)
         elif kind == p.CMD_TIMER and frame[2] == 0:
             buf = bytearray(20)
@@ -129,9 +133,10 @@ async def test_set_params_golden_frame_and_ack():
 
 async def test_set_time_frame():
     client, fake = await make_client()
-    await client.set_time(12, 34, 56)
+    state = await client.set_time(12, 34, 56)
     sent, _ = fake.written[0]
     assert sent == p.set_time(12, 34, 56)
+    assert state.speed == 3
 
 
 async def test_get_timers():
@@ -174,7 +179,7 @@ async def test_write_after_disconnect_raises():
 async def test_malformed_notification_ignored():
     client, fake = await make_client()
     fake.emit(b"\x00" * 20)
-    fake.emit(b"\x3D\x10\x5A")
+    fake.emit(b"\xB3\x10\x5A")
     assert client.last_state is None
     state = await client.get_state()
     assert state.speed == 3

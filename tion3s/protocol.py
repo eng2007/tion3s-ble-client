@@ -6,8 +6,9 @@ from dataclasses import dataclass
 from enum import IntEnum
 
 FRAME_LEN = 20
-FRAME_START = 0x3D  # '='
-FRAME_END = 0x5A    # 'Z'
+FRAME_START = 0x3D      # '=' — requests (app → device)
+FRAME_RSP_START = 0xB3  # responses (device → app)
+FRAME_END = 0x5A        # 'Z'
 PAYLOAD_LEN = 17
 
 SERVICE_UUID = "6e400001-b5a3-f393-e0a9-e50e24dcca9e"
@@ -25,6 +26,7 @@ CMD_PAIRING = 0x05
 
 RSP_STATE = 0x10
 RSP_SET_ACK = 0x20
+RSP_TIME_ACK = 0x30
 RSP_TIMER = 0x40
 
 ERROR_CODES = tuple(f"EC{i:02d}" for i in range(1, 16))
@@ -49,7 +51,7 @@ def _s8(value: int) -> int:
 def _check_frame(frame: bytes) -> None:
     if len(frame) != FRAME_LEN:
         raise ProtocolError(f"frame length {len(frame)} != {FRAME_LEN}")
-    if frame[0] != FRAME_START or frame[19] != FRAME_END:
+    if frame[0] not in (FRAME_START, FRAME_RSP_START) or frame[19] != FRAME_END:
         raise ProtocolError("bad frame markers")
 
 
@@ -176,7 +178,7 @@ def _output_temp(sensor_a: int, sensor_b: int) -> int:
 def parse_state(frame: bytes) -> DeviceState:
     _check_frame(frame)
     kind = frame[1]
-    if kind not in (RSP_STATE, RSP_SET_ACK):
+    if kind not in (RSP_STATE, RSP_SET_ACK, RSP_TIME_ACK):
         raise ProtocolError(f"not a state frame: 0x{kind:02X}")
 
     speed = frame[2] & 0x0F

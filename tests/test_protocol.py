@@ -7,7 +7,7 @@ from tion3s.protocol import AirIntake, ProtocolError
 def state_frame(**overrides) -> bytes:
     """Build a synthetic 0x10 state frame; kwargs are frame byte indices."""
     buf = bytearray(20)
-    buf[0] = 0x3D
+    buf[0] = 0xB3
     buf[1] = 0x10
     buf[19] = 0x5A
     for idx, val in overrides.items():
@@ -210,7 +210,7 @@ class TestParseState:
 
 class TestResponseKind:
     def test_kinds(self):
-        for kind in (0x10, 0x20, 0x40):
+        for kind in (0x10, 0x20, 0x30, 0x40):
             buf = bytearray(20)
-            buf[0], buf[1], buf[19] = 0x3D, kind, 0x5A
+            buf[0], buf[1], buf[19] = 0xB3, kind, 0x5A
             assert p.response_kind(bytes(buf)) == kind

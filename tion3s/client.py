@@ -41,8 +41,10 @@ class FoundDevice:
 def _advertisement_flags(adv) -> int | None:
     try:
         _, raw = adv.platform_data
-        flags = raw.advertisement.flags
-        return int(flags) if flags is not None else None
+        for event in (raw.adv, raw.scan):
+            if event is not None and event.advertisement.flags is not None:
+                return int(event.advertisement.flags)
+        return None
     except Exception:
         return None
 
@@ -125,7 +127,7 @@ class TionClient:
         except ProtocolError:
             log.warning("malformed notification (%d bytes), ignored", len(frame))
             return
-        if kind in (p.RSP_STATE, p.RSP_SET_ACK):
+        if kind in (p.RSP_STATE, p.RSP_SET_ACK, p.RSP_TIME_ACK):
             state = p.parse_state(frame)
             self.last_state = state
             if self._state_future is not None and not self._state_future.done():
