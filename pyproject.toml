@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tion3s-ble-client"
+version = "0.1.0"
+description = "PC client for Tion 3S breather over Bluetooth Low Energy"
+requires-python = ">=3.11"
+dependencies = [
+    "bleak>=3.1,<4",
+    "aiohttp>=3.9,<4",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "pytest-asyncio>=1",
+    "pytest-aiohttp>=1",
+]
+
+[project.scripts]
+tion3s = "tion3s.cli:main"
+
+[tool.setuptools]
+packages = ["tion3s"]
+
+[tool.setuptools.package-data]
+tion3s = ["static/*"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tion 3S — управление бризером</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <h1>Tion 3S <span class="sub">управление бризером</span></h1>
+    <div class="actions">
+      <button id="btn-scan" class="primary">Добавить устройство</button>
+      <button id="btn-demo">Деморежим</button>
+    </div>
+  </header>
+
+  <main id="devices"></main>
+
+  <div id="empty" class="empty hidden">
+    <p>Устройства не подключены.</p>
+    <p class="hint">Нажмите «Добавить устройство» (бризер должен быть в режиме сопряжения)
+       или попробуйте «Деморежим» — виртуальный бризер для ознакомления.</p>
+  </div>
+
+  <div id="scan-modal" class="modal hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2>Поиск устройств</h2>
+        <button id="scan-close" class="icon" title="Закрыть">✕</button>
+      </div>
+      <div id="scan-status" class="hint">Сканирование…</div>
+      <ul id="scan-list"></ul>
+      <button id="scan-rescan" class="primary">Искать снова</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
